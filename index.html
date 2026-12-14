@@ -4,7 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#f6f7f2">
-<title>世新大學｜3D 互動式校園導覽</title>
+<title>世新探索物語｜SHU Campus Adventure</title>
+<link rel="icon" type="image/svg+xml" href="./assets/icons/compass.svg">
+<link rel="stylesheet" href="./css/home.css">
 <style>
 :root{--ink:#1d2b28;--muted:#718078;--green:#376b53;--green2:#e8f1e9;--pink:#d84f82;--line:#e5e9e3;--paper:#fff;--canvas:#dfe9e5;--shadow:0 12px 34px rgba(27,48,38,.12)}
 *{box-sizing:border-box}html,body{height:100%;margin:0}body{font-family:Inter,"Noto Sans TC","Microsoft JhengHei",system-ui,sans-serif;color:var(--ink);background:#eef2ed;overflow:hidden}button,input{font:inherit}button{cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #8dbba0;outline-offset:2px}
@@ -55,6 +57,13 @@
 </script>
 </head>
 <body>
+<div id="adventureApp">
+<header class="adventure-brand"><img src="./assets/icons/compass.svg" alt="" width="40" height="40"><div><strong>世新探索物語</strong><small>SHU CAMPUS ADVENTURE</small></div><button type="button" data-page="personal" class="adventure-settings" aria-label="個人與設定">設定</button></header>
+<main id="homePage" class="adventure-page" data-panel="home">
+ <section class="welcome"><div class="welcome-art" aria-hidden="true"><img src="./assets/icons/compass.svg" alt=""></div><h1 tabindex="-1">歡迎進入世新大學</h1><button class="adventure-primary" data-page="explore">開始探索</button><button class="adventure-secondary" disabled>繼續冒險（存檔功能開發中）</button></section>
+ <p class="adventure-disclaimer">學生專題作品・非世新大學官方網站</p>
+</main>
+<div id="explorePage" data-panel="explore" hidden>
 <header class="topbar">
   <div class="brand"><div class="brand-mark">SHU</div><div class="brand-copy"><strong>世新大學 3D 校園導覽</strong><span>SHIH HSIN UNIVERSITY · CAMPUS GUIDE</span></div></div>
   <div class="top-actions">
@@ -118,10 +127,17 @@
     <div class="npc-toast" id="npcToast" role="status" aria-live="polite"></div>
 
     <div class="scene-credit">位置依提供之校園分布圖配置<br>模型外觀與尺寸為示意資料</div>
-    <div class="loading" id="loading"><div class="loader-mark"></div><strong id="loadingTitle">正在建立 3D 校園場景…</strong><p id="loadingMessage">正在載入 Three.js 與相機控制元件，請稍候。</p><div class="error-actions"><button class="pill primary" id="reloadButton">重新載入</button></div></div>
+    <div class="loading" id="loading"><div class="loader-mark"></div><strong id="loadingTitle">正在建立 3D 校園場景…</strong><p id="loadingMessage">正在載入 Three.js 與相機控制元件，請稍候。</p><div class="error-actions"><button class="pill primary" id="reloadButton">重新載入</button></div><div id="textFallback" hidden aria-label="文字地點備援"></div></div>
   </main>
 </div>
+</div>
+<section class="adventure-page" data-panel="map" hidden><h1 tabindex="-1">校園地圖</h1><p>智慧導航與地圖功能預定 Day-03 開發。目前可在探索頁使用原有俯視功能。</p><button class="adventure-primary" data-page="explore">前往探索</button></section>
+<section class="adventure-page" data-panel="tasks" hidden><h1 tabindex="-1">冒險任務</h1><div class="adventure-cards"><article><h2>探索進度</h2><p>尚未啟用</p></article><article><h2>探索等級與 EXP</h2><p>尚未啟用</p></article></div><h2>支線闖關</h2><p>三個支線任務與完成獎勵預定 Day-04 開發。</p><div class="adventure-cards"><article>支線任務 01・待開發</article><article>支線任務 02・待開發</article><article>支線任務 03・待開發</article></div><article class="adventure-locked"><h2>隱藏關卡</h2><p>完成三個不同支線後解鎖。尚未啟用。</p></article><h2>成就與獎勵</h2><p>待開發</p></section>
+<section class="adventure-page" data-panel="personal" hidden><h1 tabindex="-1">個人</h1><p>外觀、收藏、身分、設定與存檔管理尚未啟用。</p></section>
+<nav class="adventure-nav" aria-label="主要導覽"><button data-page="home" aria-current="page"><span aria-hidden="true">⌂</span>首頁</button><button data-page="explore"><span aria-hidden="true">✧</span>探索</button><button data-page="map"><span aria-hidden="true">◇</span>地圖</button><button data-page="tasks"><span aria-hidden="true">☷</span>任務</button><button data-page="personal"><span aria-hidden="true">○</span>個人</button></nav>
+</div>
 <script type="module">
+import { initPages } from "./src/core/app.js";
 const locations = [
  {id:'01',mapNumber:'01',name:'前校門',label:'前校門',category:'公共空間',description:'校園南側入口的示意地點。此處以簡化的入口門架與引導道路表示，實際入口構造以現場為準。',position:[-18,18],size:[4,2.4,4],color:'#d7b89a',type:'gate',dataStatus:'圖面判讀／示意模型',source:'使用者提供的校園分布圖'},
  {id:'02',mapNumber:'02',name:'新聞 J（圖面縮寫）',label:'新聞 J',category:'教學',description:'分布圖標示為「新聞 J」。目前保留圖面文字；完整官方名稱仍待確認。建築位置與模型為示意。',position:[-32,23],size:[6.7,5.8,5.6],color:'#c8b3a5',type:'building',dataStatus:'縮寫待確認／位置示意',source:'使用者提供的校園分布圖'},
@@ -167,13 +183,15 @@ function hideDetails(){$('detailCard').classList.remove('show');}
 function selectLocation(id,moveCamera=true){const d=locations.find(x=>x.id===id);if(!d)return;if(innerWidth<=820&&!sidebarCollapsed)toggleSidebar();selectedId=id;showDetails(d);renderList();if(modelById.has(id)){const old=selectedId;for(const [key,root] of modelById){root.scale.setScalar(key===id?1.045:1);}if(moveCamera)focusLocation(d);}updateListSelection();}
 
 // Three.js loader with an explicit fallback screen instead of a silent blank canvas.
+let sceneReady=false, bootStarted=false, currentPage="home";
 async function boot(){
+ if(bootStarted)return;bootStarted=true;
  try{
   $('loadingTitle').textContent='正在載入 3D 引擎…';
   const base='https://cdn.jsdelivr.net/npm/three@0.160.0';
   [THREE,{OrbitControls}]=await Promise.all([import(base+'/build/three.module.js'),import(base+'/examples/jsm/controls/OrbitControls.js')]);
-  initScene();buildCampus();buildCharacters();renderFilters();renderList();setupUI();resizeRenderer();animate();loading.classList.add('hidden');setTimeout(()=>loading.style.display='none',350);
- }catch(err){console.error(err);setLoadingError(OrbitControls?'場景初始化失敗，請檢查 WebGL 支援或瀏覽器主控台。':'無法載入 Three.js 或 OrbitControls，請檢查網路及 CDN 連線。');}
+  initScene();buildCampus();buildCharacters();renderFilters();renderList();setupUI();resizeRenderer();sceneReady=true;syncScene();loading.classList.add('hidden');setTimeout(()=>loading.style.display='none',350);
+ }catch(err){console.error(err);setLoadingError(OrbitControls?'場景初始化失敗，請檢查 WebGL 支援或瀏覽器主控台。':'無法載入 Three.js 或 OrbitControls，請檢查網路及 CDN 連線。');showTextFallback();}
 }
 function initScene(){
  const canvas=$('sceneCanvas');scene=new THREE.Scene();scene.background=new THREE.Color('#dfeae4');scene.fog=new THREE.Fog('#dfeae4',85,175);
@@ -389,7 +407,8 @@ function updateCrowd(dt,now){
  if(crowdToastUntil&&now>crowdToastUntil){$('npcToast').classList.remove('show');crowdToastUntil=0;}
 }
 function handleGameKeyDown(e){
- if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'||e.target.isContentEditable))return;
+ if(currentPage!=="explore"||document.hidden)return;
+ if(e.target&&(e.target.tagName==='INPUT'||e.target.tagName==='TEXTAREA'||e.target.tagName==='BUTTON'||e.target.isContentEditable))return;
  const key=e.key.toLowerCase();const movement=['w','a','s','d','arrowup','arrowdown','arrowleft','arrowright'];
  if(activeDialogueGuide){if(key==='escape'){e.preventDefault();closeGuideDialogue();}else if(key==='enter'||key===' '){e.preventDefault();advanceGuideDialogue();}return;}
  if(movement.includes(key)){movementKeys.add(key);if(key.startsWith('arrow'))e.preventDefault();return;}
@@ -517,6 +536,7 @@ function followPlayer(dt){
  controls.target.add(shift);
 }
 function animate(now=performance.now()){
+ animationHandle=0;if(!sceneReady||currentPage!=="explore"||document.hidden)return;
  animationHandle=requestAnimationFrame(animate);if(!renderer||!scene||!camera)return;
  const dt=Math.min(.05,previousAnimationTime?Math.max(0,(now-previousAnimationTime)/1000):.016);previousAnimationTime=now;
  updatePlayerMovement(dt,now);followPlayer(dt);updateCrowd(dt,now);updateInteractionPrompt();
@@ -562,7 +582,19 @@ function setupUI(){
  window.addEventListener('keydown',handleGameKeyDown);window.addEventListener('keyup',handleGameKeyUp);window.addEventListener('blur',clearInput);
 }
 function resetScene(){selectedId=null;hideDetails();for(const root of modelById.values())root.scale.setScalar(1);renderList();goDefault();}
-boot();
+function showTextFallback(){
+ const root=$('textFallback');root.hidden=false;root.replaceChildren();
+ const heading=document.createElement('h2');heading.textContent='文字探索（示意資料）';root.append(heading);
+ for(const d of locations){const item=document.createElement('details'),title=document.createElement('summary'),desc=document.createElement('p');title.textContent=d.mapNumber+' '+d.name;desc.textContent=d.description+'｜來源：'+d.source;item.append(title,desc);root.append(item);}
+}
+function syncScene(){
+ const active=currentPage==='explore'&&!document.hidden;
+ if(!active){clearInput();if(animationHandle)cancelAnimationFrame(animationHandle);animationHandle=0;previousAnimationTime=0;cameraTween=null;pointerDown=null;if(controls)controls.enabled=false;return;}
+ if(!sceneReady)return;
+ controls.enabled=true;resizeRenderer();if(!animationHandle)animate();
+}
+initPages(page=>{currentPage=page;if(page==='explore')boot();syncScene();});
+document.addEventListener('visibilitychange',syncScene);
 </script>
 </body>
 </html>

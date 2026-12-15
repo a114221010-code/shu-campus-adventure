@@ -1,5 +1,9 @@
 # Day 2 開發紀錄
 
+## 2026-12-15｜Alpha 版本保存與部署
+
+Day 2 程式快照為 `271e685e96ff97764f8fc1abcf38dd9e42d4fb28`。已推送 `develop`，並以同一快照建立 `day-02` annotated tag 和 `preview`。`main` 維持 `2f0adb6`。部署來源為 `preview` 根目錄，HTTPS 已啟用。公開 URL 為 https://a114221010-code.github.io/shu-campus-adventure/ 。後續交付紀錄由 `develop` 維護，Alpha 快照保持固定。
+
 ## 2026-12-15｜第二輪與收尾
 核心功能開發完成、電腦驗收通過、跨裝置驗收待補。D2-12 電腦端、D2-13 體驗與 CR-01 雙視角獲 Product Owner 確認。D2-14 手機連線及載入 3D 仍 FAIL，下一輪透過公開 HTTPS 驗證。CR-02 採公開網址固定 QR，保留既有本機預覽工具。本次只更新文件、回歸及備份。Git 提交、推送、公開測試部署與 Day 3 實作待授權。
 

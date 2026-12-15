@@ -1,5 +1,12 @@
 # Day 2 測試報告與集中驗收
 
+## 2026-12-15｜GitHub Pages Alpha 驗證
+
+- 快照 `271e685e96ff97764f8fc1abcf38dd9e42d4fb28`，`day-02`，`preview` 根目錄。公開入口 https://a114221010-code.github.io/shu-campus-adventure/ 回應 200，HTTP 轉到同一 HTTPS 網址。入口 HTML、CSS、兩份本地 JavaScript 模組及圖示均與 Git 快照比對一致，模組 MIME 正確。
+- 部署前 Node 5 PASS，無頭 Edge 26 PASS。公開環境無頭 Edge 159 先以未修改的公開入口驗證 3D 啟動，再用測試觀察介面於同一公開來源執行 26 項回歸，0 FAIL、0 BLOCKED。確認 21 地點、30 一般 NPC、3 導覽員、五頁、搜尋、資訊卡、兩視角、跑跳、並行鏡頭與故障文字備援。未出現未捕捉的瀏覽器例外。自動化觸控只屬模擬。
+- 本機產生 `SHU-Day02-Alpha-QR.png`，1024 × 1024，存於專案 repo 外的交付工作區。PNG 光柵經獨立解碼逐字等於公開 HTTPS 網址，實體手機掃描仍為 NOT RUN。
+- Product Owner 第二輪的電腦實體重點 6 PASS 保留。區網手機載入 FAIL 的歷史保留。公開 HTTPS 的手機連線、實際操作、實體 FPS、載入時間及長時穩定性仍待驗收。手機集中驗收依序掃 QR、驗證 Wi-Fi 及行動網路、載入 3D、測搖桿與視角、確認搜尋與資訊卡，最後記錄實體效能。此為 Alpha 公開測試。
+
 ## 2026-12-15｜第二輪 Product Owner 重點驗收
 
 | 實體項目 | 結果 |

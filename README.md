@@ -1,5 +1,9 @@
 # 世新探索物語 | SHU Campus Adventure
 
+## Day 2 Alpha 公開測試
+
+[開啟 GitHub Pages Alpha](https://a114221010-code.github.io/shu-campus-adventure/)。發布來源為 `preview` 根目錄，啟用 HTTPS。部署快照為 `271e685e96ff97764f8fc1abcf38dd9e42d4fb28`，標籤為 `day-02`。目前電腦第二輪重點通過，實體手機、實體效能與長時間穩定性待驗收。
+
 Day 2 預覽可執行 `powershell -NoProfile -File scripts/Start-Preview.ps1`。會顯示本機與區網候選網址，並在已有本機 qrencode 時顯示對應 QR Code。第一／第三人稱用 V 或探索工具鈕切換。
 
 開啟你的校園冒險。資管系學生專題，非校方官方網站。

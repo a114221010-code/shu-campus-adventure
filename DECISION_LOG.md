@@ -1,5 +1,9 @@
 # 專案決議追蹤表 V2.0
 
+## 2026-12-15｜Day 2 Alpha 發布
+
+Product Owner 核准提交、推送、標記與公開 Alpha 測試。Annotated tag `day-02` 與發布分支 `preview` 固定在 `271e685e96ff97764f8fc1abcf38dd9e42d4fb28`。Pages 採 `preview` 的 `/(root)` 與 HTTPS。開發持續使用 `develop`，正式交付使用 `main`。Alpha 上線後仍須實體手機驗收，Day 3 未啟動。
+
 ## 2026-12-15｜Day 2 第二輪驗收與階段收尾
 - Product Owner 電腦端六項重點皆 PASS，D2-12 電腦端實體驗收通過，D2-13 第三人稱體驗驗收通過，CR-01 雙視角變更完成。
 - D2-14 手機連線並載入 3D 為 FAIL，移至公開測試驗證。核心開發完成、電腦驗收通過，跨裝置與實體效能待補。

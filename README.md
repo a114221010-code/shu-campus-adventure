@@ -1,5 +1,7 @@
 # 世新探索物語 | SHU Campus Adventure
 
+> 2026-12-15｜Day 3 與 Day 4 已獲連續開發授權。先完成五日 MVP，完整版非 AI 功能留待後續擴充。既有 AI 取消決議、Day 5 實體門檻及 Product Owner 簽收與發布權限維持有效。
+
 ## Day 2 Alpha 公開測試
 
 [開啟 GitHub Pages Alpha](https://a114221010-code.github.io/shu-campus-adventure/)。發布來源為 `preview` 根目錄，啟用 HTTPS。部署快照為 `271e685e96ff97764f8fc1abcf38dd9e42d4fb28`，標籤為 `day-02`。目前電腦第二輪重點通過，實體手機、實體效能與長時間穩定性待驗收。
@@ -9,6 +11,8 @@ Day 2 預覽可執行 `powershell -NoProfile -File scripts/Start-Preview.ps1`。
 開啟你的校園冒險。資管系學生專題，非校方官方網站。
 
 ## 本機開發
+
+Day 3／Day 4 候選版已加入地圖、百科、循線與自動行走，以及任務、徽章和本機續玩。從首頁開始後可透過底部導航開啟。使用 [驗收清單](docs/MVP_ACCEPTANCE_CHECKLIST.md) 操作，[整合報告](docs/MVP_INTEGRATION_REPORT.md) 記載測試指令。
 
 從 repo 根目錄執行 `python -m http.server 8000` 或使用 VS Code Live Server，再開啟本機 HTTP 網址。Three.js r160 由 CDN 載入。Day 1 完成 V2.2 首頁及五頁切換，基線為 `develop` 的 `1425b81`（`day-01`）。Day 2 開發前 ZIP 置於專案外，campus.patch 已納入基線。
 

@@ -1,5 +1,17 @@
 # 專案決議追蹤表 V2.0
 
+## 2026-12-15｜MVP 候選實作紀錄
+
+沿用校方導覽頁的已核對名稱與 Day 2 示意場景。房間、實地入口、GPS 與授權素材查證仍屬後續工作。MVP 三支線與回顧關卡、徽章獎勵及依可執行事件計算探索完成率見 Day 4 開發紀錄，待 Product Owner 最終審查。未提交、推送或更新 Day 2 Alpha。
+
+> 2026-12-15｜Day 3 與 Day 4 已獲連續開發授權。先完成五日 MVP，完整版非 AI 功能留待後續擴充。既有 AI 取消決議、Day 5 實體門檻及 Product Owner 簽收與發布權限維持有效。
+
+## 2026-12-15｜最新驗收優先順序
+
+Product Owner 確認現階段以完整電腦版為主要開發與交付目標。Day 2 階段開發完成、核心功能與電腦操作驗收通過、Alpha 公開部署完成，跨裝置品質驗收待補。
+
+手機集中驗收、實體效能及長時間穩定性延至 Day 5，仍列最終驗收清單。保留現有手機功能、公開 HTTPS 網站、`preview` 分支與固定 QR Code。額外手機介面及操作最佳化依剩餘時間安排。手機原始 FAIL 與未測 NOT RUN 照錄，待驗項目不阻斷 Day 3、Day 4。Day 3 實作仍待正式指令。
+
 ## 2026-12-15｜Day 2 Alpha 發布
 
 Product Owner 核准提交、推送、標記與公開 Alpha 測試。Annotated tag `day-02` 與發布分支 `preview` 固定在 `271e685e96ff97764f8fc1abcf38dd9e42d4fb28`。Pages 採 `preview` 的 `/(root)` 與 HTTPS。開發持續使用 `develop`，正式交付使用 `main`。Alpha 上線後仍須實體手機驗收，Day 3 未啟動。

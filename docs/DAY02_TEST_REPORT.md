@@ -1,5 +1,18 @@
 # Day 2 測試報告與集中驗收
 
+## 2026-12-15｜最新驗收優先順序
+
+Day 2 階段開發完成，Product Owner 核心功能及電腦操作驗收通過，Alpha 已公開部署，跨裝置品質驗收待補。
+
+| 項目 | 目前結果 | 後續 |
+|---|---|---|
+| 第二輪電腦實體重點驗收 | 6 PASS | 保留原證據 |
+| 手機區網連線並載入 3D | FAIL | 保留歷史失敗，Day 5 改在公開 HTTPS 複測 |
+| 公開環境實體手機掃 QR、載入與操作 | NOT RUN | Day 5 集中驗收 |
+| 實體 FPS、載入時間、長時間穩定性 | NOT RUN | Day 5 依既有門檻實測 |
+
+實體與自動化證據各自記錄。手機待驗項目保留於最終驗收清單，Day 3、Day 4 依正式指令推進。
+
 ## 2026-12-15｜GitHub Pages Alpha 驗證
 
 - 快照 `271e685e96ff97764f8fc1abcf38dd9e42d4fb28`，`day-02`，`preview` 根目錄。公開入口 https://a114221010-code.github.io/shu-campus-adventure/ 回應 200，HTTP 轉到同一 HTTPS 網址。入口 HTML、CSS、兩份本地 JavaScript 模組及圖示均與 Git 快照比對一致，模組 MIME 正確。

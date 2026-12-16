@@ -1,5 +1,9 @@
 # Day 2 開發紀錄
 
+## 2026-12-15｜最新驗收優先順序
+
+Day 2 階段開發完成，核心功能及電腦操作驗收通過，Alpha 已公開部署，跨裝置品質驗收待補。現階段以完整電腦版為主要開發與交付目標。手機集中驗收、實體效能及長時間穩定性改在 Day 5 執行，沿用既有品質要求。額外手機最佳化視剩餘時間安排。現有手機功能、公開 HTTPS、`preview` 與固定 QR Code 保留。待驗事項不阻斷 Day 3、Day 4。目前只進入 Day 3 開發準備，等待正式指令。
+
 ## 2026-12-15｜Alpha 版本保存與部署
 
 Day 2 程式快照為 `271e685e96ff97764f8fc1abcf38dd9e42d4fb28`。已推送 `develop`，並以同一快照建立 `day-02` annotated tag 和 `preview`。`main` 維持 `2f0adb6`。部署來源為 `preview` 根目錄，HTTPS 已啟用。公開 URL 為 https://a114221010-code.github.io/shu-campus-adventure/ 。後續交付紀錄由 `develop` 維護，Alpha 快照保持固定。

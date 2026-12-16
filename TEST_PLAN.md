@@ -1,5 +1,13 @@
 # 測試與驗收規格｜114 案例
 
+Day 3／Day 4 自動化以 `tests/day03-navigation.mjs`、`tests/day04-progress.mjs` 與擴充的 `tests/day02-browser.mjs` 重跑。實際結果另記於 [MVP 整合報告](docs/MVP_INTEGRATION_REPORT.md)，人工步驟見 [MVP 驗收清單](docs/MVP_ACCEPTANCE_CHECKLIST.md)。此處保留原驗收索引與門檻。
+
+> 2026-12-15｜Day 3 與 Day 4 已獲連續開發授權。先完成五日 MVP，完整版非 AI 功能留待後續擴充。既有 AI 取消決議、Day 5 實體門檻及 Product Owner 簽收與發布權限維持有效。
+
+## 2026-12-15｜最新驗收優先順序
+
+電腦版完整功能優先。Day 2 核心功能及電腦操作已通過，跨裝置品質驗收待補。Day 5 集中實測手機掃描固定 QR、公開 HTTPS 連線、3D 載入及操作，並驗證實體 FPS、載入時間與長時間穩定性。沿用既有案例與品質門檻，將自動化與實體結果分開記錄。原手機區網載入維持 FAIL，未執行的手機公開測試及實體量測維持 NOT RUN。待驗事項列入最終驗收清單，Day 3、Day 4 依正式指令推進。
+
 ## 2026-12-15｜Day 2 第二輪實體結果與公開測試
 Product Owner 回報六項電腦重點 PASS、手機連線並載入 3D FAIL。原有頭與無頭測試、第一輪失敗照錄。TC001、TC018–TC022 等手機驗收轉至 GitHub Pages HTTPS。手機須實掃固定 QR，核對網址、首頁及 3D，驗證一般 Wi-Fi、行動網路、開發電腦離線時的存取。實體 FPS、載入時間與耐久仍為 NOT RUN。
 

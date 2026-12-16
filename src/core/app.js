@@ -15,4 +15,5 @@ export function initPages(onPageChange){
  }
  for(const button of buttons)button.addEventListener('click',()=>show(button.dataset.page));
  show('home');
+ return show;
 }

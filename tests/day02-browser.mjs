@@ -16,6 +16,12 @@ const browserPath = process.env.SHU_BROWSER || [
 if (!browserPath) throw Error('Set SHU_BROWSER to an existing Chromium browser executable.');
 const instrument = `
 window.audit={
+ nav:()=>({destination,autoWalking,route,position:playerXZ()}),
+ reach:id=>{const [x,z]=getNetwork().nodes.get(getNetwork().entrances.get(id));playerCharacter.position.set(x,GROUND_Y,z);grounded=true;verticalSpeed=0;lastNavCheck=-1000;updateNavigation(performance.now());},
+ meet:place=>openGuideDialogue(guideCharacters.find(g=>g.placeId===place)),
+ select:id=>selectLocation(id,false), closeGuide:()=>closeGuideDialogue(),
+ oneStep:id=>{const net=getNetwork(),goal=net.entrances.get(id),[near]=net.edges.get(goal)[0];const [x,z]=net.nodes.get(near);audit.reset(x,z);planRoute(id);},
+ progress:()=>progress.state,
  snapshot:()=>({ready:sceneReady,raf:!!animationHandle,player:playerCharacter?.position.toArray(),yaw:controls?.getAzimuthalAngle(),distance:controls?.getDistance(),actual:renderedCamera?.position.toArray(),keys:[...movementKeys],stick:[stick.id,stick.x,stick.z],pointers:[...canvasPointers],panel:currentPage,guide:!!activeDialogueGuide,detail:$('detailCard').classList.contains('show'),selectedId,spin:autoSpin,tween:!!cameraTween,labels:labelsVisible,places:modelById.size,crowd:crowdAgents.length,guides:guideCharacters.length,mode:viewMode,low:lowQuality,dpr:renderer?.getPixelRatio(),over:overview}),
  reset:(x=0,z=0)=>{clearInput();closeGuideDialogue();hideDetails();controls.enableDamping=false;controls.update();controls.enableDamping=true;playerCharacter.position.set(x,GROUND_Y,z);playerCharacter.rotation.y=0;verticalSpeed=0;grounded=true;viewMode=3;autoSpin=false;cameraTween=null;resetChase();following=true;},
  nearGuide:()=>{const p=guideCharacters[0].mesh.position;playerCharacter.position.set(p.x+1,GROUND_Y,p.z);},
@@ -70,13 +76,14 @@ window.audit={
 const html=readFileSync(path.join(root,'index.html'),'utf8');
 const files=new Map([
  ['/', ['text/html; charset=utf-8',html]],
- ['/probe', ['text/html; charset=utf-8',html.replace('initPages(page=>', instrument+'\ninitPages(page=>')]],
- ...['/src/core/app.js','/src/core/exploration.mjs','/css/home.css','/assets/icons/compass.svg'].map(file=>[
+ ['/probe', ['text/html; charset=utf-8',html.replace('const showPage=initPages(page=>', instrument+'\nconst showPage=initPages(page=>')]],
+ ...['/src/core/app.js','/src/core/exploration.mjs','/data/places.mjs','/data/scene-colliders.mjs','/src/core/navigation.mjs','/src/core/mvp-ui.mjs','/src/core/progress.mjs','/css/home.css','/assets/icons/compass.svg'].map(file=>[
   file,[file.endsWith('.css')?'text/css':file.endsWith('.svg')?'image/svg+xml':'text/javascript',readFileSync(path.join(root,file))],
  ]),
 ]);
 const server=createServer((req,res)=>{
- const item=files.get(new URL(req.url,'http://localhost').pathname);
+ const pathname=new URL(req.url,'http://localhost').pathname.replace(/^\/shu-campus-adventure(?=\/)/,'');
+ const item=files.get(pathname);
  if(!item){res.writeHead(404).end();return;}
  res.writeHead(200,{'Content-Type':item[0]}).end(item[1]);
 });
@@ -93,12 +100,13 @@ const profile=await mkdtemp(path.join(tmpdir(),'shu-day02-'));
 let browser, socket;
 const totals={PASS:0,FAIL:0,BLOCKED:0};
 async function run(label,fn){
+ if(process.env.SHU_TEST_MATCH&&!label.includes(process.env.SHU_TEST_MATCH))return;
  try{const evidence=await fn();totals.PASS++;console.log('PASS',label,JSON.stringify(evidence??{}));}
  catch(error){totals.FAIL++;console.log('FAIL',label,error.message);}
 }
 try {
  await new Promise((resolve,reject)=>{server.once('error',reject);server.listen(0,'127.0.0.1',resolve);});
- const base='http://127.0.0.1:'+server.address().port;
+ const base='http://127.0.0.1:'+server.address().port+'/shu-campus-adventure';
  browser=spawn(browserPath,[...(process.env.SHU_HEADED?[]:['--headless=new']),'--remote-debugging-port=0','--user-data-dir='+profile,'--no-first-run','--disable-extensions','--disable-background-networking','--enable-unsafe-swiftshader','about:blank'],{windowsHide:true,stdio:'ignore'});
  let launchError;browser.once('error',error=>{launchError=error;});
  const port=await until(()=>{
@@ -303,6 +311,63 @@ try {
   await elClick('viewDefault');await delay(180);
   const [px,py]=await until(()=>evaluate('audit.pick()'));await touch('touchStart',[[7,px,py]]);await touch('touchEnd',[]);assert.ok((await snap()).detail);
  });
+ await cdp('Emulation.setTouchEmulationEnabled',{enabled:false});await resize(1100,750,false);
+ await run('Day 3 map planning, 3D autowalk, takeover and cancellation',async()=>{
+  await reset();await panel('map');
+  await evaluate("document.getElementById('mapPlaces').value='06';document.getElementById('mapPlaces').dispatchEvent(new Event('change'));");
+  await evaluate("document.querySelector('#mapInfo button').click()");
+  const planned=await evaluate('audit.nav()');assert.equal(planned.destination,'06');assert.ok(planned.route.length>2);
+  await panel('explore');await elClick('autoRoute');
+  await until(async()=> (await evaluate('audit.nav()')).autoWalking);
+  await until(async()=>{const now=await evaluate('audit.nav()');return Math.hypot(now.position[0]-planned.position[0],now.position[1]-planned.position[1])>.3;});
+  await down();await until(async()=> !(await evaluate('audit.nav()')).autoWalking);await up();
+  await elClick('cancelRoute');assert.equal((await evaluate('audit.nav()')).route,null);
+  await evaluate("audit.oneStep('06')");await elClick('autoRoute');
+  await until(async()=> (await evaluate('audit.nav()')).destination===null);
+  assert.ok(await evaluate("document.getElementById('routeStatus').textContent.startsWith('已抵達')"));
+ });
+ await run('Day 4 real UI, visits, quest rewards, hidden quiz and persistent checkpoint',async()=>{
+  await reset();
+  for(const [i,id] of ['06','01','08'].entries()){
+   await evaluate("audit.select('"+id+"');audit.reach('"+id+"');audit.meet('"+id+"');audit.closeGuide()");
+   const before=await evaluate('audit.progress()');
+   assert.ok(before.read.includes(id)&&before.visited.includes(id)&&before.talked.includes(['plaza-guide','gate-guide','library-guide'][i]),JSON.stringify(before));
+   await panel('tasks');
+   const index=[2,0,1][i];
+   await evaluate('document.querySelectorAll("#questList article")['+index+'].querySelector("button").click()');
+   if(i===0){
+    await evaluate('Array.from(document.querySelectorAll("#questList article")['+index+'].querySelectorAll("button")).at(-1).click()');
+    assert.ok(!(await evaluate('audit.progress()')).started.includes('square'));
+    await evaluate('document.querySelectorAll("#questList article")['+index+'].querySelector("button").click()');
+   }
+   await evaluate('document.querySelectorAll("#questList article")['+index+'].querySelector("button").click()');
+   const after=await evaluate('audit.progress()');
+   assert.equal(after.finished.length,i+1,JSON.stringify(after));
+   await panel('explore');
+  }
+  await evaluate("audit.select('14');audit.reach('14')");
+  await panel('tasks');
+  await evaluate('document.querySelectorAll("#questList article")[3].querySelector("button").click()');
+  await evaluate('document.querySelectorAll("#questList article")[3].querySelectorAll("button")[1].click()');
+  await evaluate('document.querySelectorAll("#questList article")[3].querySelector("button").click()');
+  await panel('personal');await elClick('saveProgress');
+  assert.deepEqual((await evaluate('audit.progress()')).finished,['square','gate','library','hidden']);
+  await cdp('Page.reload');await until(()=>evaluate("!!window.audit&&!document.getElementById('continueGame').disabled"));
+  await elClick('continueGame');await until(async()=> (await snap()).ready);
+  assert.equal((await evaluate('audit.progress()')).finished.length,4);
+  assert.equal((await evaluate('audit.nav()')).autoWalking,false);
+  await panel('personal');
+  const confirm=new Promise(resolve=>{
+   function onDialog(event){if(JSON.parse(event.data).method==='Page.javascriptDialogOpening'){socket.removeEventListener('message',onDialog);resolve();}}
+   socket.addEventListener('message',onDialog);
+  });
+  const resetClick=elClick('resetProgress').catch(()=>{});
+  await Promise.race([confirm,delay(3000).then(()=>{throw Error('Reset confirmation absent');})]);
+  await cdp('Page.handleJavaScriptDialog',{accept:true});await resetClick;
+  await until(()=>evaluate("!!window.audit&&document.getElementById('continueGame').disabled"));
+  assert.equal((await evaluate('audit.progress()')).finished.length,0);
+  await start();await until(async()=> (await snap()).ready);
+ });
  await run('TC027 runtime WebGL context loss yields 21 text entries',async()=>{
   await evaluate('audit.lose()');await until(()=>evaluate("document.querySelector('#loading').classList.contains('error')"));
   assert.equal(await evaluate("document.querySelectorAll('#textFallback details').length"),21);assert.equal((await snap()).raf,false);
@@ -320,6 +385,10 @@ try {
   await cdp('Page.navigate',{url:base+'/?fail=1'});await until(()=>evaluate("location.search==='?fail=1'&&document.readyState==='complete'"));
   await start();await until(()=>evaluate("document.querySelector('#loading').classList.contains('error')"));
   assert.equal(await evaluate("document.querySelectorAll('#textFallback details').length"),21);
+  await panel('map');await evaluate("document.getElementById('mapPlaces').value='08';document.getElementById('mapPlaces').dispatchEvent(new Event('change'));document.querySelector('#mapInfo button').click()");
+  assert.ok(await evaluate("document.getElementById('mapStatus').textContent.includes('目的地')"));
+  await panel('map');await evaluate("document.getElementById('mapPlaces').value='08';document.getElementById('mapPlaces').dispatchEvent(new Event('change'));document.querySelector('#mapInfo button').click()");
+  assert.ok(await evaluate("document.getElementById('mapStatus').textContent.includes('08')||document.getElementById('mapStatus').textContent.includes('目的地')"));
  });
  await run('TC027 stalled CDN request times out into text exploration',async()=>{
   await cdp('Network.setBlockedURLs',{urls:[]});
